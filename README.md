@@ -21,3 +21,5 @@
 Источник — Daqing Chen (2012), [Online Retail II](https://doi.org/10.24432/C5CG6D), UCI Machine Learning Repository, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Паспорт данных, контрольная сумма и правила эксперимента](docs/data.md)
+
+[Как собрать обработку и сверить книгу в 1С](docs/audit.md)
