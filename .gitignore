@@ -1,0 +1,12 @@
+.v8-project.json
+*.1CD
+*.dt
+*.cf
+*.cfe
+*.epf
+*.xlsx
+*.zip
+*.log
+.env*
+/build/
+/data/
