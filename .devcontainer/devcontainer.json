@@ -1,0 +1,6 @@
+{
+  "name": "1C Enterprise ML · Ubuntu",
+  "build": { "dockerfile": "Dockerfile" },
+  "remoteUser": "vscode",
+  "hostRequirements": { "cpus": 2, "memory": "8gb" }
+}

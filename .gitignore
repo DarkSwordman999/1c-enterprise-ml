@@ -10,3 +10,9 @@
 .env*
 /build/
 /data/
+*.lic
+*.deb
+*.run
+*.tar.gz
+*.tar.xz
+/private/
