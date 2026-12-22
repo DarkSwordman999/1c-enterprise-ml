@@ -1,0 +1,50 @@
+﻿param(
+    [Parameter(Mandatory)][string]$Platform,
+    [Parameter(Mandatory)][string]$Archive,
+    [Parameter(Mandatory)][string]$Output
+)
+$ErrorActionPreference = 'Stop'
+if ([Environment]::Is64BitProcess) { throw 'Run with 32-bit Windows PowerShell for V85.COMConnector' }
+$exe = (Resolve-Path -LiteralPath $Platform).Path
+$zip = (Resolve-Path -LiteralPath $Archive).Path
+if ((Get-FileHash -LiteralPath $zip).Hash -ne '6EDDC5EE9CAEF771CC3AD9693BA2E473D9D00F665A55107AB6228901E002E1AD') {
+    throw 'Expected the original UT 11.5.22.77 demo archive'
+}
+$root = (Resolve-Path "$PSScriptRoot/../..").Path
+$work = (New-Item -ItemType Directory -Path (Join-Path $Output ("ut-" + [guid]::NewGuid()))).FullName
+"Output: $work"
+$env:TEMP = $env:TMP = (New-Item -ItemType Directory "$work/temp").FullName
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+[IO.Compression.ZipFile]::ExtractToDirectory($zip, "$work/db")
+Copy-Item "$root/src/extension" "$work/extension" -Recurse
+$module = "$work/extension/CommonModules/МЛРасчет/Ext/Module.bsl"
+Get-Content "$root/src/model/LogisticRegression.bsl","$root/src/metrics/RankingMetrics.bsl","$root/src/extension/CommonModules/МЛРасчет/Ext/Module.bsl" -Encoding UTF8 |
+    Set-Content $module -Encoding UTF8
+. "$root/tests/append-features.ps1"
+Get-Content "$root/src/ut/Sales.bsl" -Encoding UTF8 | Add-Content $module -Encoding UTF8
+$language = "$work/extension/Languages/Русский.xml"
+(Get-Content $language -Encoding UTF8 -Raw).Replace('2c5cb524-6886-47f8-9b74-dbc926815716','0663bf5b-bcba-4a40-a862-a0b3baa2d884') |
+    Set-Content $language -Encoding UTF8
+
+function Invoke-UtDesigner([string]$Stage, [string]$Options) {
+    $log = "$work/$Stage.log"
+    $arguments = 'DESIGNER /F "' + $work + '/db" /N "Администратор (ФедоровБМ)" /DisableStartupDialogs /DisableSplash /Out "' + $log + '" ' + $Options
+    $process = Start-Process $exe -ArgumentList $arguments -WindowStyle Hidden -Wait -PassThru
+    if ($process.ExitCode -ne 0) { Get-Content $log -Tail 10 -Encoding UTF8; throw $Stage }
+    "$Stage OK"
+}
+
+$load = '/LoadConfigFromFiles "' + $work + '/extension" -Extension ПрогнозОттока /UpdateDBCfg'
+Invoke-UtDesigner load $load
+Invoke-UtDesigner apply '/CheckCanApplyConfigurationExtensions -Extension ПрогнозОттока'
+Invoke-UtDesigner export ('/DumpCfg "' + $work + '/ПрогнозОттока-УТ.cfe" -Extension ПрогнозОттока')
+Get-FileHash "$work/ПрогнозОттока-УТ.cfe"
+# The test entry point must never enter the exported CFE.
+New-Item -ItemType Directory "$work/extension/Ext" -Force | Out-Null
+Copy-Item "$PSScriptRoot/Check.bsl" "$work/extension/Ext/ExternalConnectionModule.bsl"
+Invoke-UtDesigner test $load
+$connector = New-Object -ComObject V85.COMConnector
+$db = $connector.Connect("File=""$work/db"";Usr=""Администратор (ФедоровБМ)"";")
+$answer = $db.GetType().InvokeMember('МЛПроверитьДемоУТ','InvokeMethod',$null,$db,@())
+$answer
+if ($answer -notmatch '^train=23 control=25 score=26 accepted=Нет ') { throw 'Unexpected UT result' }
