@@ -43,3 +43,17 @@ foreach ($user in 'Anna','Boris','Empty') {
     if ($answer -ne $expected[$user]) { throw "Access check failed for $user = $answer" }
     "$user $answer"
 }
+# The file-based test infobase uses the sequential registration log.
+$catalog = Get-Content "$work/db/1Cv8Log/*.lgf" -Encoding UTF8
+$events = Get-Content "$work/db/1Cv8Log/*.lgp" -Encoding UTF8
+$actor = $catalog | Select-String '^\{1,[^,]+,"Anna",(\d+)\}'
+if (!$actor) { throw 'Anna is missing from the event log' }
+foreach ($name in 'ML.Назначение','ML.Контакт') {
+    $entry = $catalog | Select-String ('^\{4,"' + [regex]::Escape($name) + '",(\d+)\}')
+    if (!$entry) { throw "Missing event type $name" }
+    $id = $entry.Matches[0].Groups[1].Value
+    $userId = if ($name -eq 'ML.Контакт') { $actor.Matches[0].Groups[1].Value } else { '\d+' }
+    $records = @($events | Select-String "^\{[^}]+\},$userId,\d+,\d+,\d+,$id,I,")
+    if ($records.Count -ne 1) { throw "Expected one $name event, found $($records.Count)" }
+    "$name OK"
+}
