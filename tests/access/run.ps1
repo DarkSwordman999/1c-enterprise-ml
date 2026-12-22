@@ -18,6 +18,11 @@ function Invoke-TestDesigner([string]$Stage, [string[]]$Arguments) {
     $process = Start-Process -FilePath $exe -ArgumentList ($quoted + @("/DisableStartupDialogs","/DisableSplash","/Out",('"' + $log + '"'))) -WindowStyle Hidden -Wait -PassThru
     if ($process.ExitCode -ne 0) { Get-Content $log -Encoding UTF8; throw $Stage }
 }
+@'
+Процедура ПроверитьСозданиеЗадач() Экспорт
+	СоздатьЗадачиПоПрогнозам("v1", '20260101');
+КонецПроцедуры
+'@ |Add-Content "$work/extension/CommonModules/МЛРасчет/Ext/Module.bsl" -Encoding UTF8
 New-Item "$work/extension/Ext" -ItemType Directory -Force | Out-Null
 Copy-Item "$PSScriptRoot/Checks.bsl" "$work/extension/Ext/ExternalConnectionModule.bsl"
 Invoke-TestDesigner create @('CREATEINFOBASE', "File=""$work/db"";")
@@ -32,7 +37,7 @@ $db.GetType().InvokeMember('ЗаполнитьСтенд','InvokeMethod',$null,$
 foreach ($user in 'Anna','Boris','Empty') {
     $session = $connector.Connect($connection + "Usr=$user;Pwd=$pw;")
     $answer = $session.GetType().InvokeMember('ДоступныеКлиенты','InvokeMethod',$null,$session,@())
-    $expected = @{Anna="2:2/1:1"; Boris="1:2/0:0"; Empty="0:0/0:0"}
+    $expected = @{Anna="2:2/1:1/1"; Boris="1:2/0:0/0"; Empty="0:0/0:0/0"}
     if ($answer -ne $expected[$user]) { throw "Access check failed for $user = $answer" }
     "$user $answer"
 }

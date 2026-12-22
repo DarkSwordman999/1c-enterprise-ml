@@ -1,4 +1,4 @@
-﻿param([Parameter(Mandatory)][string]$Platform)
+﻿param([Parameter(Mandatory)][string]$Platform, [switch]$BuildOnly)
 $ErrorActionPreference = 'Stop'
 
 $exe = (Resolve-Path $Platform).Path
@@ -14,9 +14,15 @@ $files | ForEach-Object {Get-Content "$root/$_" -Encoding UTF8} |
 
 function Invoke-TestDesigner([string]$Stage, [string[]]$Arguments) {
     $log = "$work/$Stage.log"
-    & $exe @Arguments /DisableStartupDialogs /Out $log | Out-Null
-    if ($LASTEXITCODE -ne 0) { Get-Content $log -Encoding UTF8; throw $Stage }
+    $quoted = $Arguments | ForEach-Object { if ($_ -like "File=*" -or $_ -notmatch "\s") { $_ } else { '"' + $_ + '"' } }
+    $process = Start-Process -FilePath $exe -ArgumentList ($quoted + @("/DisableStartupDialogs","/DisableSplash","/Out",('"' + $log + '"'))) -WindowStyle Hidden -Wait -PassThru
+    if ($process.ExitCode -ne 0) { Get-Content $log -Encoding UTF8; throw $Stage }
 }
+@'
+Процедура ПроверитьСозданиеЗадач() Экспорт
+	СоздатьЗадачиПоПрогнозам("v1", '20260101');
+КонецПроцедуры
+'@ |Add-Content "$work/extension/CommonModules/МЛРасчет/Ext/Module.bsl" -Encoding UTF8
 Invoke-TestDesigner create @('CREATEINFOBASE', "File=""$work/db"";")
 Invoke-TestDesigner load @('DESIGNER', '/F', "$work/db", '/LoadConfigFromFiles', "$work/cf", '/UpdateDBCfg')
 Invoke-TestDesigner extension @('DESIGNER', '/F', "$work/db", '/LoadConfigFromFiles', "$work/extension", '-Extension', 'ПрогнозОттока', '/UpdateDBCfg')
@@ -24,6 +30,7 @@ Invoke-TestDesigner export @('DESIGNER', '/F', "$work/db", '/DumpCfg', "$work/П
 Invoke-TestDesigner reload @('DESIGNER', '/F', "$work/db", '/LoadCfg', "$work/ПрогнозОттока.cfe", '-Extension', 'ПрогнозОттока', '/UpdateDBCfg')
 Invoke-TestDesigner apply @('DESIGNER', '/F', "$work/db", '/CheckCanApplyConfigurationExtensions', '-Extension', 'ПрогнозОттока')
 Invoke-TestDesigner check @('DESIGNER', '/F', "$work/db", '/CheckConfig', '-Extension','ПрогнозОттока','-Server','-ThinClient','-HandlersExistence')
+if ($BuildOnly) { Get-FileHash "$work/ПрогнозОттока.cfe"; return }
 New-Item "$work/extension/Ext" -ItemType Directory -Force | Out-Null
 Copy-Item "$PSScriptRoot/Client.bsl" "$work/extension/Ext/ManagedApplicationModule.bsl"
 Get-Content "$PSScriptRoot/Checks.bsl" -Encoding UTF8 | Add-Content "$work/extension/CommonModules/МЛРасчет/Ext/Module.bsl" -Encoding UTF8

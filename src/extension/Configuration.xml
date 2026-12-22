@@ -63,8 +63,8 @@
 		</Properties>
 		<ChildObjects>
 			<Language>Русский</Language>
-			<Role>МЛМенеджер</Role>
 			<SessionParameter>МЛПользователь</SessionParameter>
+			<Role>МЛМенеджер</Role>
 			<CommonModule>МЛРасчет</CommonModule>
 			<ScheduledJob>МЛПереобучение</ScheduledJob>
 			<Report>МЛКлиентыВЗонеРиска</Report>
@@ -72,6 +72,7 @@
 			<InformationRegister>МЛВерсии</InformationRegister>
 			<InformationRegister>МЛПрогнозы</InformationRegister>
 			<InformationRegister>МЛОтветственные</InformationRegister>
+			<Task>МЛСвязатьсяСКлиентом</Task>
 		</ChildObjects>
 	</Configuration>
 </MetaDataObject>

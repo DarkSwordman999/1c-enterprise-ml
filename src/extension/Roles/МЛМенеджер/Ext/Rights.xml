@@ -42,4 +42,13 @@
 			<value>true</value>
 		</right>
 	</object>
+	<object>
+		<name>Task.МЛСвязатьсяСКлиентом</name>
+		<right><name>Read</name><value>true</value><restrictionByCondition><condition>ГДЕ Менеджер = &amp;МЛПользователь И КодКлиента В (ВЫБРАТЬ Доступ.КодКлиента ИЗ РегистрСведений.МЛОтветственные КАК Доступ ГДЕ Доступ.Менеджер = &amp;МЛПользователь)</condition></restrictionByCondition></right>
+		<right><name>Update</name><value>true</value><restrictionByCondition><condition>ГДЕ Менеджер = &amp;МЛПользователь И КодКлиента В (ВЫБРАТЬ Доступ.КодКлиента ИЗ РегистрСведений.МЛОтветственные КАК Доступ ГДЕ Доступ.Менеджер = &amp;МЛПользователь)</condition></restrictionByCondition></right>
+		<right><name>View</name><value>true</value></right>
+		<right><name>Edit</name><value>true</value></right>
+		<right><name>Execute</name><value>true</value></right>
+		<right><name>InteractiveExecute</name><value>true</value></right>
+	</object>
 </Rights>
