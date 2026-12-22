@@ -8,6 +8,9 @@ $work = (New-Item -ItemType Directory -Path (Join-Path $Output ("pilot-" + [guid
 "Output: $work"
 $env:TEMP = $env:TMP = (New-Item -ItemType Directory "$work/temp").FullName
 Copy-Item "$root/tests/automation/cf" "$work/cf" -Recurse
+Copy-Item "$PSScriptRoot/Viewer.bsl" "$work/cf/Ext/ManagedApplicationModule.bsl" -Force
+$cfg = "$work/cf/Configuration.xml"
+(Get-Content $cfg -Raw -Encoding UTF8).Replace('ТестАвтоматизации','ПилотУдержания') | Set-Content $cfg -Encoding UTF8
 $files = 'src/ML_ПрогнозОттока/Ext/ObjectModule.bsl','src/model/LogisticRegression.bsl','src/metrics/RankingMetrics.bsl','tests/model/Experiment.bsl','tests/model/Temporal.bsl','tests/pilot/Extract.bsl'
 if (!$ExtractOnly) { $files += 'src/pilot/Pilot.bsl','tests/pilot/Checks.bsl' }
 $files | ForEach-Object {Get-Content "$root/$_" -Encoding UTF8; ''} |
