@@ -1,9 +1,11 @@
 ﻿param(
     [Parameter(Mandatory)][string]$Platform,
-    [string]$Book
+    [string]$Book,
+    [switch]$Compare
 )
 $ErrorActionPreference = 'Stop'
 if ([Environment]::Is64BitProcess) { throw 'Запустите 32-разрядный Windows PowerShell для V85.COMConnector.' }
+if ($Compare -and !$Book) { throw "Для сравнения укажите -Book" }
 $exe = (Resolve-Path -LiteralPath $Platform).Path
 if ($Book) {
     $Book = (Resolve-Path -LiteralPath $Book).Path
@@ -29,6 +31,7 @@ $files = @(
     'tests/metrics/Checks.bsl'
     'src/model/LogisticRegression.bsl'
     'tests/model/Checks.bsl'
+    'tests/model/Experiment.bsl'
 )
 $files | ForEach-Object { Get-Content "$root/$_" -Encoding UTF8 } |
     Set-Content "$work/cf/Ext/ExternalConnectionModule.bsl" -Encoding UTF8
@@ -40,6 +43,7 @@ function Invoke-TestDesigner([string]$Stage, [string[]]$Arguments) {
 }
 Invoke-TestDesigner create @('CREATEINFOBASE', "File=""$work/db"";")
 Invoke-TestDesigner load @('DESIGNER', '/F', "$work/db", '/LoadConfigFromFiles', "$work/cf", '/UpdateDBCfg')
+Invoke-TestDesigner check @('DESIGNER', '/F', "$work/db", '/CheckConfig', '-ExternalConnection')
 $connector = New-Object -ComObject V85.COMConnector
 $db = $connector.Connect("File=""$work/db"";")
 foreach ($method in 'ПроверитьКонвейер','ПроверитьМетрики','ПроверитьЛогРегрессию') {
@@ -48,6 +52,7 @@ foreach ($method in 'ПроверитьКонвейер','ПроверитьМе
     Write-Output "$method OK"
 }
 if ($Book) {
-    $db.GetType().InvokeMember('ПроверитьКнигу', 'InvokeMethod', $null, $db, @($Book)) |
+    $method = if ($Compare) { 'СравнитьНаКниге' } else { 'ПроверитьКнигу' }
+    $db.GetType().InvokeMember($method, 'InvokeMethod', $null, $db, @($Book)) |
         Tee-Object -FilePath "$work/metrics.txt"
 }
