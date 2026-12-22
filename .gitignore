@@ -16,3 +16,5 @@
 *.tar.gz
 *.tar.xz
 /private/
+
+.v8-xsd/
