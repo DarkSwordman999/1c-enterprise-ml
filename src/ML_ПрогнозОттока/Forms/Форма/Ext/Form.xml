@@ -3,7 +3,7 @@
 	<Title>
 		<v8:item>
 			<v8:lang>ru</v8:lang>
-			<v8:content>Online Retail II — сверка объёма</v8:content>
+			<v8:content>Online Retail II — риск оттока</v8:content>
 		</v8:item>
 	</Title>
 	<AutoTitle>false</AutoTitle>
@@ -32,7 +32,7 @@
 			<Title>
 				<v8:item>
 					<v8:lang>ru</v8:lang>
-					<v8:content>Сверка</v8:content>
+					<v8:content>Результат</v8:content>
 				</v8:item>
 			</Title>
 			<AutoMaxWidth>false</AutoMaxWidth>
@@ -85,7 +85,7 @@
 			<Title>
 				<v8:item>
 					<v8:lang>ru</v8:lang>
-					<v8:content>Сверить объём двух листов</v8:content>
+					<v8:content>Рассчитать выборку на 30.09.2011</v8:content>
 				</v8:item>
 			</Title>
 			<Action>Сверить</Action>
