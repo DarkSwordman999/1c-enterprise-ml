@@ -33,7 +33,7 @@ Invoke-TestDesigner check @('DESIGNER', '/F', "$work/db", '/CheckConfig', '-Exte
 if ($BuildOnly) { Get-FileHash "$work/ПрогнозОттока.cfe"; return }
 New-Item "$work/extension/Ext" -ItemType Directory -Force | Out-Null
 Copy-Item "$PSScriptRoot/Client.bsl" "$work/extension/Ext/ManagedApplicationModule.bsl"
-Get-Content "$PSScriptRoot/Checks.bsl" -Encoding UTF8 | Add-Content "$work/extension/CommonModules/МЛРасчет/Ext/Module.bsl" -Encoding UTF8
+Get-Content "$PSScriptRoot/Checks.bsl","$PSScriptRoot/Fixture.bsl" -Encoding UTF8 | Add-Content "$work/extension/CommonModules/МЛРасчет/Ext/Module.bsl" -Encoding UTF8
 $xml = "$work/extension/CommonModules/МЛРасчет.xml"
 (Get-Content $xml -Raw -Encoding UTF8).Replace("<ServerCall>false", "<ServerCall>true") | Set-Content $xml -Encoding UTF8
 Invoke-TestDesigner testload @('DESIGNER', '/F', "$work/db", '/LoadConfigFromFiles', "$work/extension", '-Extension', 'ПрогнозОттока', '/UpdateDBCfg')

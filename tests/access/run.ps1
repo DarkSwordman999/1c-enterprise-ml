@@ -1,4 +1,4 @@
-﻿param([Parameter(Mandatory)][string]$Platform)
+﻿param([Parameter(Mandatory)][string]$Platform, [switch]$Pipeline)
 $ErrorActionPreference = 'Stop'
 
 $exe = (Resolve-Path $Platform).Path
@@ -24,7 +24,7 @@ function Invoke-TestDesigner([string]$Stage, [string[]]$Arguments) {
 КонецПроцедуры
 '@ |Add-Content "$work/extension/CommonModules/МЛРасчет/Ext/Module.bsl" -Encoding UTF8
 New-Item "$work/extension/Ext" -ItemType Directory -Force | Out-Null
-Copy-Item "$PSScriptRoot/Checks.bsl" "$work/extension/Ext/ExternalConnectionModule.bsl"
+Get-Content "$PSScriptRoot/Checks.bsl","$root/tests/automation/Fixture.bsl" -Encoding UTF8 | Set-Content "$work/extension/Ext/ExternalConnectionModule.bsl" -Encoding UTF8
 Invoke-TestDesigner create @('CREATEINFOBASE', "File=""$work/db"";")
 Invoke-TestDesigner load @('DESIGNER', '/F', "$work/db", '/LoadConfigFromFiles', "$work/cf", '/UpdateDBCfg')
 Invoke-TestDesigner extension @('DESIGNER', '/F', "$work/db", '/LoadConfigFromFiles', "$work/extension", '-Extension', 'ПрогнозОттока', '/UpdateDBCfg')
@@ -33,11 +33,13 @@ $pw = [guid]::NewGuid().ToString('N') + 'Z!1'
 $connection = "File=""$work/db"";"
 $db = $connector.Connect($connection)
 $db.GetType().InvokeMember('СоздатьПользователей','InvokeMethod',$null,$db,@($pw))
-$db.GetType().InvokeMember('ЗаполнитьСтенд','InvokeMethod',$null,$db,@())
+$method = if ($Pipeline) { 'ПроверитьПубликацию' } else { 'ЗаполнитьСтенд' }
+$db.GetType().InvokeMember($method,'InvokeMethod',$null,$db,@())
 foreach ($user in 'Anna','Boris','Empty') {
     $session = $connector.Connect($connection + "Usr=$user;Pwd=$pw;")
     $answer = $session.GetType().InvokeMember('ДоступныеКлиенты','InvokeMethod',$null,$session,@())
     $expected = @{Anna="2:2/1:1/1"; Boris="1:2/0:0/0"; Empty="0:0/0:0/0"}
+    if ($Pipeline) { $expected = @{Anna="1:10/1:10/1"; Boris="1:1/0:0/0"; Empty="0:0/0:0/0"} }
     if ($answer -ne $expected[$user]) { throw "Access check failed for $user = $answer" }
     "$user $answer"
 }
