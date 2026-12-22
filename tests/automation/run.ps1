@@ -12,17 +12,14 @@ $files = 'src/model/LogisticRegression.bsl','src/metrics/RankingMetrics.bsl','sr
 $files | ForEach-Object {Get-Content "$root/$_" -Encoding UTF8} |
     Set-Content "$work/extension/CommonModules/МЛРасчет/Ext/Module.bsl" -Encoding UTF8
 
+. "$root/tests/append-features.ps1"
+
 function Invoke-TestDesigner([string]$Stage, [string[]]$Arguments) {
     $log = "$work/$Stage.log"
     $quoted = $Arguments | ForEach-Object { if ($_ -like "File=*" -or $_ -notmatch "\s") { $_ } else { '"' + $_ + '"' } }
     $process = Start-Process -FilePath $exe -ArgumentList ($quoted + @("/DisableStartupDialogs","/DisableSplash","/Out",('"' + $log + '"'))) -WindowStyle Hidden -Wait -PassThru
     if ($process.ExitCode -ne 0) { Get-Content $log -Encoding UTF8; throw $Stage }
 }
-@'
-Процедура ПроверитьСозданиеЗадач() Экспорт
-	СоздатьЗадачиПоПрогнозам("v1", '20260101');
-КонецПроцедуры
-'@ |Add-Content "$work/extension/CommonModules/МЛРасчет/Ext/Module.bsl" -Encoding UTF8
 Invoke-TestDesigner create @('CREATEINFOBASE', "File=""$work/db"";")
 Invoke-TestDesigner load @('DESIGNER', '/F', "$work/db", '/LoadConfigFromFiles', "$work/cf", '/UpdateDBCfg')
 Invoke-TestDesigner extension @('DESIGNER', '/F', "$work/db", '/LoadConfigFromFiles', "$work/extension", '-Extension', 'ПрогнозОттока', '/UpdateDBCfg')

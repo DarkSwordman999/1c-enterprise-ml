@@ -1,4 +1,4 @@
-﻿param([Parameter(Mandatory)][string]$Platform, [switch]$Pipeline)
+﻿param([Parameter(Mandatory)][string]$Platform, [switch]$Pipeline, [string]$Workbook)
 $ErrorActionPreference = 'Stop'
 
 $exe = (Resolve-Path $Platform).Path
@@ -12,6 +12,8 @@ $files = 'src/model/LogisticRegression.bsl','src/metrics/RankingMetrics.bsl','sr
 $files | ForEach-Object {Get-Content "$root/$_" -Encoding UTF8} |
     Set-Content "$work/extension/CommonModules/МЛРасчет/Ext/Module.bsl" -Encoding UTF8
 
+. "$root/tests/append-features.ps1"
+
 function Invoke-TestDesigner([string]$Stage, [string[]]$Arguments) {
     $log = "$work/$Stage.log"
     $quoted = $Arguments | ForEach-Object { if ($_ -like "File=*" -or $_ -notmatch "\s") { $_ } else { '"' + $_ + '"' } }
@@ -24,7 +26,21 @@ function Invoke-TestDesigner([string]$Stage, [string[]]$Arguments) {
 КонецПроцедуры
 '@ |Add-Content "$work/extension/CommonModules/МЛРасчет/Ext/Module.bsl" -Encoding UTF8
 New-Item "$work/extension/Ext" -ItemType Directory -Force | Out-Null
-Get-Content "$PSScriptRoot/Checks.bsl","$root/tests/automation/Fixture.bsl" -Encoding UTF8 | Set-Content "$work/extension/Ext/ExternalConnectionModule.bsl" -Encoding UTF8
+Get-Content "$PSScriptRoot/Checks.bsl" -Encoding UTF8 | Set-Content "$work/extension/Ext/ExternalConnectionModule.bsl" -Encoding UTF8
+if ($Workbook) {
+    if ($Pipeline) { throw 'Choose either -Pipeline or -Workbook' }
+    $Workbook = (Resolve-Path -LiteralPath $Workbook).Path
+    if ((Get-FileHash -LiteralPath $Workbook).Hash -ne 'BCBE73B35F5B7BABF197FB0CB983A11F5D9FF929078D4AA53D171B1F2DF2E980') {
+        throw 'Expected the original Online Retail II workbook'
+    }
+    Get-Content "$root/src/ML_ПрогнозОттока/Ext/ObjectModule.bsl","$PSScriptRoot/ReadWorkbook.bsl" -Encoding UTF8 |
+        Add-Content "$work/cf/Ext/ExternalConnectionModule.bsl" -Encoding UTF8
+    Get-Content "$PSScriptRoot/Replay.bsl" -Encoding UTF8 |
+        Add-Content "$work/extension/CommonModules/МЛРасчет/Ext/Module.bsl" -Encoding UTF8
+    'Функция ПроверитьИсторию(Таблицы) Экспорт
+        Возврат МЛРасчет.СверитьПрогнозыРегистра(Таблицы);
+    КонецФункции' | Add-Content "$work/extension/Ext/ExternalConnectionModule.bsl" -Encoding UTF8
+}
 Invoke-TestDesigner create @('CREATEINFOBASE', "File=""$work/db"";")
 Invoke-TestDesigner load @('DESIGNER', '/F', "$work/db", '/LoadConfigFromFiles', "$work/cf", '/UpdateDBCfg')
 Invoke-TestDesigner extension @('DESIGNER', '/F', "$work/db", '/LoadConfigFromFiles', "$work/extension", '-Extension', 'ПрогнозОттока', '/UpdateDBCfg')
@@ -33,6 +49,11 @@ $pw = [guid]::NewGuid().ToString('N') + 'Z!1'
 $connection = "File=""$work/db"";"
 $db = $connector.Connect($connection)
 $db.GetType().InvokeMember('СоздатьПользователей','InvokeMethod',$null,$db,@($pw))
+if ($Workbook) {
+    $tables = $db.GetType().InvokeMember('ПрочитатьИсторию','InvokeMethod',$null,$db,@($Workbook))
+    $db.GetType().InvokeMember('ПроверитьИсторию','InvokeMethod',$null,$db,(,$tables))
+    return
+}
 $method = if ($Pipeline) { 'ПроверитьПубликацию' } else { 'ЗаполнитьСтенд' }
 $db.GetType().InvokeMember($method,'InvokeMethod',$null,$db,@())
 foreach ($user in 'Anna','Boris','Empty') {
