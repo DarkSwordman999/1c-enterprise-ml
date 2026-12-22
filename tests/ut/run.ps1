@@ -26,6 +26,7 @@ $language = "$work/extension/Languages/Русский.xml"
 (Get-Content $language -Encoding UTF8 -Raw).Replace('2c5cb524-6886-47f8-9b74-dbc926815716','0663bf5b-bcba-4a40-a862-a0b3baa2d884') |
     Set-Content $language -Encoding UTF8
 
+. "$PSScriptRoot/bind.ps1"
 function Invoke-UtDesigner([string]$Stage, [string]$Options) {
     $log = "$work/$Stage.log"
     $arguments = 'DESIGNER /F "' + $work + '/db" /N "Администратор (ФедоровБМ)" /DisableStartupDialogs /DisableSplash /Out "' + $log + '" ' + $Options
@@ -41,10 +42,24 @@ Invoke-UtDesigner export ('/DumpCfg "' + $work + '/ПрогнозОттока-У
 Get-FileHash "$work/ПрогнозОттока-УТ.cfe"
 # The test entry point must never enter the exported CFE.
 New-Item -ItemType Directory "$work/extension/Ext" -Force | Out-Null
-Copy-Item "$PSScriptRoot/Check.bsl" "$work/extension/Ext/ExternalConnectionModule.bsl"
+Get-Content "$PSScriptRoot/Check.bsl","$PSScriptRoot/Access.bsl" -Encoding UTF8 |
+    Set-Content "$work/extension/Ext/ExternalConnectionModule.bsl" -Encoding UTF8
+'Процедура МЛТестМаршрутаУТ() Экспорт
+    СоздатьЗадачиПоПрогнозам("test-rls", ''20260101'');
+КонецПроцедуры' | Add-Content $module -Encoding UTF8
 Invoke-UtDesigner test $load
 $connector = New-Object -ComObject V85.COMConnector
 $db = $connector.Connect("File=""$work/db"";Usr=""Администратор (ФедоровБМ)"";")
 $answer = $db.GetType().InvokeMember('МЛПроверитьДемоУТ','InvokeMethod',$null,$db,@())
 $answer
 if ($answer -notmatch '^train=23 control=25 score=26 accepted=Нет ') { throw 'Unexpected UT result' }
+$pw = [guid]::NewGuid().ToString("N") + "Z!1"
+$setup = $db.GetType().InvokeMember('МЛНазначитьДемоРоли','InvokeMethod',$null,$db,@($pw))
+if ($setup -ne 'OK') { throw 'Test role setup failed' }
+foreach ($user in 'Продажи (ВасечкинИИ)','Продажи (ГладилинаВМ)') {
+    $session = $connector.Connect("File=""$work/db"";Usr=""$user"";Pwd=$pw;")
+    $visible = $session.GetType().InvokeMember('МЛПрочитатьНазначениеУТ','InvokeMethod',$null,$session,@())
+    $expected = if ($user -eq 'Продажи (ВасечкинИИ)') { '1:1/1/1' } else { '1:2/0/0' }
+    if ($visible -ne $expected) { throw "UT access mismatch $visible vs $expected" }
+    "RLS OK $visible"
+}
