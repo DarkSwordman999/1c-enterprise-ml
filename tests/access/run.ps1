@@ -1,4 +1,4 @@
-﻿param([Parameter(Mandatory)][string]$Platform, [switch]$Pipeline, [string]$Workbook)
+﻿param([Parameter(Mandatory)][string]$Platform, [switch]$Pipeline, [switch]$Shadow, [string]$Workbook)
 $ErrorActionPreference = 'Stop'
 
 $exe = (Resolve-Path $Platform).Path
@@ -14,6 +14,7 @@ $files | ForEach-Object {Get-Content "$root/$_" -Encoding UTF8} |
 
 . "$root/tests/append-features.ps1"
 
+if (!$Workbook -and !$Shadow) { . "$root/tests/synthetic-policy.ps1" }
 function Invoke-TestDesigner([string]$Stage, [string[]]$Arguments) {
     $log = "$work/$Stage.log"
     $quoted = $Arguments | ForEach-Object { if ($_ -like "File=*" -or $_ -notmatch "\s") { $_ } else { '"' + $_ + '"' } }
@@ -26,7 +27,7 @@ function Invoke-TestDesigner([string]$Stage, [string[]]$Arguments) {
 КонецПроцедуры
 '@ |Add-Content "$work/extension/CommonModules/МЛРасчет/Ext/Module.bsl" -Encoding UTF8
 New-Item "$work/extension/Ext" -ItemType Directory -Force | Out-Null
-Get-Content "$PSScriptRoot/Checks.bsl" -Encoding UTF8 | Set-Content "$work/extension/Ext/ExternalConnectionModule.bsl" -Encoding UTF8
+Get-Content "$PSScriptRoot/Checks.bsl","$PSScriptRoot/Shadow.bsl" -Encoding UTF8 | Set-Content "$work/extension/Ext/ExternalConnectionModule.bsl" -Encoding UTF8
 if ($Workbook) {
     if ($Pipeline) { throw 'Choose either -Pipeline or -Workbook' }
     $Workbook = (Resolve-Path -LiteralPath $Workbook).Path
@@ -52,6 +53,10 @@ $db.GetType().InvokeMember('СоздатьПользователей','InvokeMet
 if ($Workbook) {
     $tables = $db.GetType().InvokeMember('ПрочитатьИсторию','InvokeMethod',$null,$db,@($Workbook))
     $db.GetType().InvokeMember('ПроверитьИсторию','InvokeMethod',$null,$db,(,$tables))
+    return
+}
+if ($Shadow) {
+    $db.GetType().InvokeMember('ПроверитьТеневойРежим','InvokeMethod',$null,$db,@())
     return
 }
 $method = if ($Pipeline) { 'ПроверитьПубликацию' } else { 'ЗаполнитьСтенд' }

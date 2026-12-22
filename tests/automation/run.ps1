@@ -28,6 +28,7 @@ Invoke-TestDesigner reload @('DESIGNER', '/F', "$work/db", '/LoadCfg', "$work/П
 Invoke-TestDesigner apply @('DESIGNER', '/F', "$work/db", '/CheckCanApplyConfigurationExtensions', '-Extension', 'ПрогнозОттока')
 Invoke-TestDesigner check @('DESIGNER', '/F', "$work/db", '/CheckConfig', '-Extension','ПрогнозОттока','-Server','-ThinClient','-HandlersExistence')
 if ($BuildOnly) { Get-FileHash "$work/ПрогнозОттока.cfe"; return }
+. "$root/tests/synthetic-policy.ps1"
 New-Item "$work/extension/Ext" -ItemType Directory -Force | Out-Null
 Copy-Item "$PSScriptRoot/Client.bsl" "$work/extension/Ext/ManagedApplicationModule.bsl"
 Get-Content "$PSScriptRoot/Checks.bsl","$PSScriptRoot/Fixture.bsl" -Encoding UTF8 | Add-Content "$work/extension/CommonModules/МЛРасчет/Ext/Module.bsl" -Encoding UTF8

@@ -46,6 +46,7 @@ Get-Content "$PSScriptRoot/Check.bsl","$PSScriptRoot/Access.bsl" -Encoding UTF8 
     Set-Content "$work/extension/Ext/ExternalConnectionModule.bsl" -Encoding UTF8
 'Процедура МЛТестМаршрутаУТ() Экспорт
     СоздатьЗадачиПоПрогнозам("test-rls", ''20260101'');
+    СоздатьЗадачиПоПрогнозам("test-rls", ''20260101'');
 КонецПроцедуры' | Add-Content $module -Encoding UTF8
 Invoke-UtDesigner test $load
 $connector = New-Object -ComObject V85.COMConnector
