@@ -67,6 +67,7 @@
 			<SessionParameter>МЛПользователь</SessionParameter>
 			<CommonModule>МЛРасчет</CommonModule>
 			<ScheduledJob>МЛПереобучение</ScheduledJob>
+			<Report>МЛКлиентыВЗонеРиска</Report>
 			<InformationRegister>МЛПакеты</InformationRegister>
 			<InformationRegister>МЛВерсии</InformationRegister>
 			<InformationRegister>МЛПрогнозы</InformationRegister>

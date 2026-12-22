@@ -14,8 +14,9 @@ $files | ForEach-Object {Get-Content "$root/$_" -Encoding UTF8} |
 
 function Invoke-TestDesigner([string]$Stage, [string[]]$Arguments) {
     $log = "$work/$Stage.log"
-    & $exe @Arguments /DisableStartupDialogs /Out $log | Out-Null
-    if ($LASTEXITCODE -ne 0) { Get-Content $log -Encoding UTF8; throw $Stage }
+    $quoted = $Arguments | ForEach-Object { if ($_ -like "File=*" -or $_ -notmatch "\s") { $_ } else { '"' + $_ + '"' } }
+    $process = Start-Process -FilePath $exe -ArgumentList ($quoted + @("/DisableStartupDialogs","/DisableSplash","/Out",('"' + $log + '"'))) -WindowStyle Hidden -Wait -PassThru
+    if ($process.ExitCode -ne 0) { Get-Content $log -Encoding UTF8; throw $Stage }
 }
 New-Item "$work/extension/Ext" -ItemType Directory -Force | Out-Null
 Copy-Item "$PSScriptRoot/Checks.bsl" "$work/extension/Ext/ExternalConnectionModule.bsl"
@@ -31,7 +32,7 @@ $db.GetType().InvokeMember('ЗаполнитьСтенд','InvokeMethod',$null,$
 foreach ($user in 'Anna','Boris','Empty') {
     $session = $connector.Connect($connection + "Usr=$user;Pwd=$pw;")
     $answer = $session.GetType().InvokeMember('ДоступныеКлиенты','InvokeMethod',$null,$session,@())
-    $expected = @{Anna="1:1"; Boris="1:2"; Empty="0:0"}
-    if ($answer -ne $expected[$user]) { throw "Access check failed for $user" }
+    $expected = @{Anna="2:2/1:1"; Boris="1:2/0:0"; Empty="0:0/0:0"}
+    if ($answer -ne $expected[$user]) { throw "Access check failed for $user = $answer" }
     "$user $answer"
 }
