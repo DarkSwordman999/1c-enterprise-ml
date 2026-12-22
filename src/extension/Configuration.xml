@@ -63,11 +63,14 @@
 		</Properties>
 		<ChildObjects>
 			<Language>Русский</Language>
+			<Role>МЛМенеджер</Role>
+			<SessionParameter>МЛПользователь</SessionParameter>
 			<CommonModule>МЛРасчет</CommonModule>
 			<ScheduledJob>МЛПереобучение</ScheduledJob>
 			<InformationRegister>МЛПакеты</InformationRegister>
 			<InformationRegister>МЛВерсии</InformationRegister>
 			<InformationRegister>МЛПрогнозы</InformationRegister>
+			<InformationRegister>МЛОтветственные</InformationRegister>
 		</ChildObjects>
 	</Configuration>
 </MetaDataObject>

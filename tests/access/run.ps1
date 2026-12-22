@@ -1,0 +1,37 @@
+﻿param([Parameter(Mandatory)][string]$Platform)
+$ErrorActionPreference = 'Stop'
+
+$exe = (Resolve-Path $Platform).Path
+$root = (Resolve-Path "$PSScriptRoot/../..").Path
+$work = Join-Path $env:TEMP ("access-" + [guid]::NewGuid())
+New-Item $work -ItemType Directory | Out-Null
+Write-Output "Output: $work"
+Copy-Item "$PSScriptRoot/cf" "$work/cf" -Recurse
+Copy-Item "$root/src/extension" "$work/extension" -Recurse
+$files = 'src/model/LogisticRegression.bsl','src/metrics/RankingMetrics.bsl','src/extension/CommonModules/МЛРасчет/Ext/Module.bsl'
+$files | ForEach-Object {Get-Content "$root/$_" -Encoding UTF8} |
+    Set-Content "$work/extension/CommonModules/МЛРасчет/Ext/Module.bsl" -Encoding UTF8
+
+function Invoke-TestDesigner([string]$Stage, [string[]]$Arguments) {
+    $log = "$work/$Stage.log"
+    & $exe @Arguments /DisableStartupDialogs /Out $log | Out-Null
+    if ($LASTEXITCODE -ne 0) { Get-Content $log -Encoding UTF8; throw $Stage }
+}
+New-Item "$work/extension/Ext" -ItemType Directory -Force | Out-Null
+Copy-Item "$PSScriptRoot/Checks.bsl" "$work/extension/Ext/ExternalConnectionModule.bsl"
+Invoke-TestDesigner create @('CREATEINFOBASE', "File=""$work/db"";")
+Invoke-TestDesigner load @('DESIGNER', '/F', "$work/db", '/LoadConfigFromFiles', "$work/cf", '/UpdateDBCfg')
+Invoke-TestDesigner extension @('DESIGNER', '/F', "$work/db", '/LoadConfigFromFiles', "$work/extension", '-Extension', 'ПрогнозОттока', '/UpdateDBCfg')
+$connector = New-Object -ComObject V85.COMConnector
+$pw = [guid]::NewGuid().ToString('N') + 'Z!1'
+$connection = "File=""$work/db"";"
+$db = $connector.Connect($connection)
+$db.GetType().InvokeMember('СоздатьПользователей','InvokeMethod',$null,$db,@($pw))
+$db.GetType().InvokeMember('ЗаполнитьСтенд','InvokeMethod',$null,$db,@())
+foreach ($user in 'Anna','Boris','Empty') {
+    $session = $connector.Connect($connection + "Usr=$user;Pwd=$pw;")
+    $answer = $session.GetType().InvokeMember('ДоступныеКлиенты','InvokeMethod',$null,$session,@())
+    $expected = @{Anna="1:1"; Boris="1:2"; Empty="0:0"}
+    if ($answer -ne $expected[$user]) { throw "Access check failed for $user" }
+    "$user $answer"
+}
