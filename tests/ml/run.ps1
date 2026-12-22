@@ -27,6 +27,8 @@ $files = @(
     'src/metrics/RankingMetrics.bsl'
     'tests/ml/Checks.bsl'
     'tests/metrics/Checks.bsl'
+    'src/model/LogisticRegression.bsl'
+    'tests/model/Checks.bsl'
 )
 $files | ForEach-Object { Get-Content "$root/$_" -Encoding UTF8 } |
     Set-Content "$work/cf/Ext/ExternalConnectionModule.bsl" -Encoding UTF8
@@ -40,7 +42,7 @@ Invoke-TestDesigner create @('CREATEINFOBASE', "File=""$work/db"";")
 Invoke-TestDesigner load @('DESIGNER', '/F', "$work/db", '/LoadConfigFromFiles', "$work/cf", '/UpdateDBCfg')
 $connector = New-Object -ComObject V85.COMConnector
 $db = $connector.Connect("File=""$work/db"";")
-foreach ($method in 'ПроверитьКонвейер','ПроверитьМетрики') {
+foreach ($method in 'ПроверитьКонвейер','ПроверитьМетрики','ПроверитьЛогРегрессию') {
     $result = $db.GetType().InvokeMember($method, 'InvokeMethod', $null, $db, @())
     if ($result -ne 'OK') { throw "$method failed" }
     Write-Output "$method OK"
