@@ -2,6 +2,9 @@
     [string]$Workbook,[string]$Slices,[switch]$ExtractOnly)
 $ErrorActionPreference = 'Stop'
 if ([Environment]::Is64BitProcess) { throw 'Use 32-bit Windows PowerShell for V85.COMConnector' }
+if ([bool]$Workbook -eq [bool]$Slices -or ($ExtractOnly -and !$Workbook)) {
+    throw 'Specify either -Workbook or -Slices. Extraction requires -Workbook.'
+}
 $exe = (Resolve-Path $Platform).Path
 $root = (Resolve-Path "$PSScriptRoot/../..").Path
 $work = (New-Item -ItemType Directory -Path (Join-Path $Output ("pilot-" + [guid]::NewGuid()))).FullName
@@ -35,6 +38,9 @@ if ($Workbook) {
 }
 if ($ExtractOnly) { return }
 $cache = (Resolve-Path -LiteralPath $Slices).Path
+if ((Get-FileHash $cache).Hash -ne 'FAD8FDBEABD9A95FC6D673479A06468E04E0B68C96D893C2A84F610564CFD806') {
+    throw 'Unexpected 1C slice file. Check the workbook, platform version and input order.'
+}
 $db.GetType().InvokeMember('ПроверитьПилот','InvokeMethod',$null,$db,@($cache,"$root/src/pilot/","$work/")) |
     Set-Content "$work/pilot.json" -Encoding UTF8
 'OK pilot.json'
