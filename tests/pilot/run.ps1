@@ -15,7 +15,7 @@ Copy-Item "$PSScriptRoot/Viewer.bsl" "$work/cf/Ext/ManagedApplicationModule.bsl"
 $cfg = "$work/cf/Configuration.xml"
 (Get-Content $cfg -Raw -Encoding UTF8).Replace('ТестАвтоматизации','ПилотУдержания') | Set-Content $cfg -Encoding UTF8
 $files = 'src/ML_ПрогнозОттока/Ext/ObjectModule.bsl','src/model/LogisticRegression.bsl','src/metrics/RankingMetrics.bsl','tests/model/Experiment.bsl','tests/model/Temporal.bsl','tests/pilot/Extract.bsl'
-if (!$ExtractOnly) { $files += 'src/pilot/Pilot.bsl','tests/pilot/Checks.bsl' }
+if (!$ExtractOnly) { $files += 'src/pilot/Pilot.bsl','src/pilot/ExperimentPlan.bsl','tests/pilot/Checks.bsl' }
 $files | ForEach-Object {Get-Content "$root/$_" -Encoding UTF8; ''} |
     Set-Content "$work/cf/Ext/ExternalConnectionModule.bsl" -Encoding UTF8
 function Invoke-TestDesigner([string]$Stage, [string[]]$Arguments) {
