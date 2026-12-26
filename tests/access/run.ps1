@@ -1,4 +1,4 @@
-﻿param([Parameter(Mandatory)][string]$Platform, [switch]$Load, [ValidateSet(100000,500000)][int]$Scale, [switch]$Pipeline, [switch]$Shadow, [string]$Workbook)
+﻿param([Parameter(Mandatory)][string]$Platform, [switch]$Load, [ValidateSet(50000,100000,500000)][int]$Scale, [switch]$Pipeline, [switch]$Shadow, [string]$Workbook)
 $ErrorActionPreference = 'Stop'
 
 if ($Scale -and !$Load) { throw "Scale requires Load" }

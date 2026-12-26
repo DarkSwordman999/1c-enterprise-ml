@@ -5,7 +5,8 @@ $results = @()
 $index = 0
 $sizes = if ($Scale) { $Scale } else { 1000,5000,10000 }
 foreach ($size in $sizes) {
-    foreach ($iteration in 1..$(if ($size -eq 500000) { 1 } else { 3 })) {
+    $trials = switch ($size) { 50000 { 10 } 500000 { 1 } default { 3 } }
+    foreach ($iteration in 1..$trials) {
         $index++
         if ((Invoke-LoadMethod 'ПодготовитьНагрузку' @($size,$index)) -ne $size) { throw 'Fixture size' }
         $timer = [Diagnostics.Stopwatch]::StartNew()
