@@ -1,6 +1,6 @@
 # 1C Enterprise ML
 
-[Скачать CFE v1.0.0 для теневого режима](https://github.com/DarkSwordman999/1c-enterprise-ml/releases/tag/v1.0.0) · [Протокол испытаний и SHA-256](docs/release-v1.md)
+[Скачать CFE v1.0.0 для теневого режима](https://github.com/DarkSwordman999/1c-enterprise-ml/releases/tag/v1.0.0) · [Протокол испытаний и SHA-256](docs/release-v1.md) · [Нагрузка и план эксперимента](docs/results/load/README.md)
 
 Прогноз оттока покупателей в 1С:Предприятии. Проверяем, поможет ли история заказов точнее выбрать клиентов для звонка, чем простая сортировка по давности покупки.
 
