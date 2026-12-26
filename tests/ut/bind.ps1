@@ -8,7 +8,7 @@ function Update-UtText($file,$before,$after) {
     $text.Replace($before,$after).TrimEnd() | Set-Content -LiteralPath $file -Encoding UTF8
 }
 Update-UtText "$ext/Configuration.xml" '<SessionParameter>МЛПользователь</SessionParameter>' '<SessionParameter>ТекущийПользователь</SessionParameter>'
-Update-UtText "$ext/Configuration.xml" '<InformationRegister>МЛПакеты</InformationRegister>' '<Catalog>Пользователи</Catalog><InformationRegister>МЛПакеты</InformationRegister>'
+Update-UtText "$ext/Configuration.xml" '<Report>МЛКлиентыВЗонеРиска</Report>' '<Catalog>Пользователи</Catalog><Report>МЛКлиентыВЗонеРиска</Report>'
 Update-UtText "$ext/Roles/МЛМенеджер/Ext/Rights.xml" '&amp;МЛПользователь' '&amp;ТекущийПользователь'
 foreach ($file in 'Tasks/МЛСвязатьсяСКлиентом.xml','BusinessProcesses/МЛУдержание.xml','InformationRegisters/МЛОтветственные.xml') {
     [xml]$xml = Get-Content "$ext/$file" -Encoding UTF8 -Raw
