@@ -65,9 +65,11 @@
 			<Language>Русский</Language>
 			<SessionParameter>МЛПользователь</SessionParameter>
 			<Role>МЛМенеджер</Role>
+			<Role>МЛАдминистратор</Role>
 			<CommonModule>МЛРасчет</CommonModule>
 			<ScheduledJob>МЛПереобучение</ScheduledJob>
 			<Report>МЛКлиентыВЗонеРиска</Report>
+			<Report>МЛМониторинг</Report>
 			<InformationRegister>МЛПакеты</InformationRegister>
 			<InformationRegister>МЛВерсии</InformationRegister>
 			<InformationRegister>МЛПрогнозы</InformationRegister>
