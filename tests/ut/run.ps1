@@ -27,9 +27,9 @@ $language = "$work/extension/Languages/Русский.xml"
     Set-Content $language -Encoding UTF8
 
 . "$PSScriptRoot/bind.ps1"
-function Invoke-UtDesigner([string]$Stage, [string]$Options) {
+function Invoke-UtDesigner([string]$Stage, [string]$Options, [string]$Database = "db") {
     $log = "$work/$Stage.log"
-    $arguments = 'DESIGNER /F "' + $work + '/db" /N "Администратор (ФедоровБМ)" /DisableStartupDialogs /DisableSplash /Out "' + $log + '" ' + $Options
+    $arguments = 'DESIGNER /F "' + $work + '/' + $Database + '" /N "Администратор (ФедоровБМ)" /DisableStartupDialogs /DisableSplash /Out "' + $log + '" ' + $Options
     $process = Start-Process $exe -ArgumentList $arguments -WindowStyle Hidden -Wait -PassThru
     if ($process.ExitCode -ne 0) { Get-Content $log -Tail 10 -Encoding UTF8; throw $Stage }
     "$Stage OK"
@@ -40,6 +40,10 @@ Invoke-UtDesigner load $load
 Invoke-UtDesigner apply '/CheckCanApplyConfigurationExtensions -Extension ПрогнозОттока'
 Invoke-UtDesigner export ('/DumpCfg "' + $work + '/ПрогнозОттока-УТ.cfe" -Extension ПрогнозОттока')
 Get-FileHash "$work/ПрогнозОттока-УТ.cfe"
+# Validate the exact distributable on a second pristine copy before injecting test code.
+[IO.Compression.ZipFile]::ExtractToDirectory($zip, "$work/reload-db")
+Invoke-UtDesigner reload ('/LoadCfg "' + $work + '/ПрогнозОттока-УТ.cfe" -Extension ПрогнозОттока /UpdateDBCfg') 'reload-db'
+Invoke-UtDesigner reapply '/CheckCanApplyConfigurationExtensions -Extension ПрогнозОттока' 'reload-db'
 # The test entry point must never enter the exported CFE.
 New-Item -ItemType Directory "$work/extension/Ext" -Force | Out-Null
 Get-Content "$PSScriptRoot/Check.bsl","$PSScriptRoot/Access.bsl","$root/tests/access/Monitor.bsl" -Encoding UTF8 |
