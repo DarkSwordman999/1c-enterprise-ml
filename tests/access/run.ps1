@@ -1,6 +1,7 @@
-﻿param([Parameter(Mandatory)][string]$Platform, [switch]$Load, [switch]$Pipeline, [switch]$Shadow, [string]$Workbook)
+﻿param([Parameter(Mandatory)][string]$Platform, [switch]$Load, [ValidateSet(100000,500000)][int]$Scale, [switch]$Pipeline, [switch]$Shadow, [string]$Workbook)
 $ErrorActionPreference = 'Stop'
 
+if ($Scale -and !$Load) { throw "Scale requires Load" }
 if ($Load -and ($Workbook -or $Pipeline -or $Shadow -or [Environment]::Is64BitProcess)) { throw 'Load requires standalone 32-bit Windows PowerShell' }
 $exe = (Resolve-Path $Platform).Path
 $root = (Resolve-Path "$PSScriptRoot/../..").Path

@@ -3,8 +3,9 @@
 }
 $results = @()
 $index = 0
-foreach ($size in 1000,5000,10000) {
-    foreach ($iteration in 1..3) {
+$sizes = if ($Scale) { $Scale } else { 1000,5000,10000 }
+foreach ($size in $sizes) {
+    foreach ($iteration in 1..$(if ($size -eq 500000) { 1 } else { 3 })) {
         $index++
         if ((Invoke-LoadMethod 'ПодготовитьНагрузку' @($size,$index)) -ne $size) { throw 'Fixture size' }
         $timer = [Diagnostics.Stopwatch]::StartNew()
@@ -20,6 +21,7 @@ foreach ($size in 1000,5000,10000) {
 }
 $results | Export-Csv "$work/load.csv" -NoTypeInformation -Encoding UTF8
 
+if ($Scale) { return }
 # Two independent COM sessions start against the same pending cutoff.
 $index++
 if ((Invoke-LoadMethod 'ПодготовитьНагрузку' @(10000,$index)) -ne 10000) { throw 'Race fixture' }
