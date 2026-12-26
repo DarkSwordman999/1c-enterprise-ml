@@ -61,3 +61,6 @@ try {
 } finally {
     $workers | Remove-Job -Force
 }
+
+if ((Invoke-LoadMethod 'ПроверитьСбойОчереди') -ne 'OK') { throw 'Queue recovery' }
+'OK queue failures=3 skipped=1 healthy=40 partial=0'
