@@ -41,6 +41,10 @@ $cache = (Resolve-Path -LiteralPath $Slices).Path
 if ((Get-FileHash $cache).Hash -ne 'FAD8FDBEABD9A95FC6D673479A06468E04E0B68C96D893C2A84F610564CFD806') {
     throw 'Unexpected 1C slice file. Check the workbook, platform version and input order.'
 }
+if (!$Workbook) {
+    $db.GetType().InvokeMember('СравнитьСохраненныеСрезы','InvokeMethod',$null,$db,@($cache)) |
+        Set-Content "$work/temporal.json" -Encoding UTF8
+}
 $db.GetType().InvokeMember('ПроверитьПилот','InvokeMethod',$null,$db,@($cache,"$root/src/pilot/","$work/")) |
     Set-Content "$work/pilot.json" -Encoding UTF8
 'OK pilot.json'
