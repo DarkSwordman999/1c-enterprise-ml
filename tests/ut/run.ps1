@@ -42,7 +42,7 @@ Invoke-UtDesigner export ('/DumpCfg "' + $work + '/ПрогнозОттока-У
 Get-FileHash "$work/ПрогнозОттока-УТ.cfe"
 # The test entry point must never enter the exported CFE.
 New-Item -ItemType Directory "$work/extension/Ext" -Force | Out-Null
-Get-Content "$PSScriptRoot/Check.bsl","$PSScriptRoot/Access.bsl" -Encoding UTF8 |
+Get-Content "$PSScriptRoot/Check.bsl","$PSScriptRoot/Access.bsl","$root/tests/access/Monitor.bsl" -Encoding UTF8 |
     Set-Content "$work/extension/Ext/ExternalConnectionModule.bsl" -Encoding UTF8
 'Процедура МЛТестМаршрутаУТ() Экспорт
     СоздатьЗадачиПоПрогнозам("test-rls", ''20260101'');
@@ -54,6 +54,9 @@ $db = $connector.Connect("File=""$work/db"";Usr=""Администратор (Ф
 $answer = $db.GetType().InvokeMember('МЛПроверитьДемоУТ','InvokeMethod',$null,$db,@())
 $answer
 if ($answer -notmatch '^train=23 control=25 score=26 accepted=Нет ') { throw 'Unexpected UT result' }
+$count = $db.GetType().InvokeMember('МЛСчетМониторинга','InvokeMethod',$null,$db,@())
+if ($count -ne 1) { throw "UT monitor expected one version, got $count" }
+"UT monitor rows=$count"
 $pw = [guid]::NewGuid().ToString("N") + "Z!1"
 $setup = $db.GetType().InvokeMember('МЛНазначитьДемоРоли','InvokeMethod',$null,$db,@($pw))
 if ($setup -ne 'OK') { throw 'Test role setup failed' }

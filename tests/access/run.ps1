@@ -27,7 +27,7 @@ function Invoke-TestDesigner([string]$Stage, [string[]]$Arguments) {
 КонецПроцедуры
 '@ |Add-Content "$work/extension/CommonModules/МЛРасчет/Ext/Module.bsl" -Encoding UTF8
 New-Item "$work/extension/Ext" -ItemType Directory -Force | Out-Null
-Get-Content "$PSScriptRoot/Checks.bsl","$PSScriptRoot/Shadow.bsl" -Encoding UTF8 | Set-Content "$work/extension/Ext/ExternalConnectionModule.bsl" -Encoding UTF8
+Get-Content "$PSScriptRoot/Checks.bsl","$PSScriptRoot/Shadow.bsl","$PSScriptRoot/Monitor.bsl" -Encoding UTF8 | Set-Content "$work/extension/Ext/ExternalConnectionModule.bsl" -Encoding UTF8
 if ($Workbook) {
     if ($Pipeline) { throw 'Choose either -Pipeline or -Workbook' }
     $Workbook = (Resolve-Path -LiteralPath $Workbook).Path
@@ -61,6 +61,11 @@ if ($Shadow) {
 }
 $method = if ($Pipeline) { 'ПроверитьПубликацию' } else { 'ЗаполнитьСтенд' }
 $db.GetType().InvokeMember($method,'InvokeMethod',$null,$db,@())
+$monitor = $connector.Connect($connection + "Usr=Monitor;Pwd=$pw;")
+$count = $monitor.GetType().InvokeMember('МЛСчетМониторинга','InvokeMethod',$null,$monitor,@())
+$expectedCount = if ($Pipeline) { 1 } else { 0 }
+if ($count -ne $expectedCount) { throw "Monitor rows $count vs $expectedCount" }
+"Monitor rows=$count"
 foreach ($user in 'Anna','Boris','Empty') {
     $session = $connector.Connect($connection + "Usr=$user;Pwd=$pw;")
     $answer = $session.GetType().InvokeMember('ДоступныеКлиенты','InvokeMethod',$null,$session,@())
