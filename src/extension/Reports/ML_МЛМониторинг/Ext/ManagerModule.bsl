@@ -1,0 +1,2 @@
+&bsl;
+// Manager module

@@ -55,4 +55,15 @@
 		<name>BusinessProcess.МЛУдержание</name>
 		<right><name>Read</name><value>true</value><restrictionByCondition><condition>ГДЕ Менеджер = &amp;МЛПользователь И КодКлиента В (ВЫБРАТЬ Доступ.КодКлиента ИЗ РегистрСведений.МЛОтветственные КАК Доступ ГДЕ Доступ.Менеджер = &amp;МЛПользователь)</condition></restrictionByCondition></right>
 	</object>
+	<object>
+		<name>Report.ML_МЛМониторинг</name>
+		<right>
+			<name>Use</name>
+			<value>false</value>
+		</right>
+		<right>
+			<name>View</name>
+			<value>false</value>
+		</right>
+	</object>
 </Rights>
