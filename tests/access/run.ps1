@@ -1,6 +1,7 @@
-﻿param([Parameter(Mandatory)][string]$Platform, [switch]$Pipeline, [switch]$Shadow, [string]$Workbook)
+﻿param([Parameter(Mandatory)][string]$Platform, [switch]$Load, [switch]$Pipeline, [switch]$Shadow, [string]$Workbook)
 $ErrorActionPreference = 'Stop'
 
+if ($Load -and ($Workbook -or $Pipeline -or $Shadow -or [Environment]::Is64BitProcess)) { throw 'Load requires standalone 32-bit Windows PowerShell' }
 $exe = (Resolve-Path $Platform).Path
 $root = (Resolve-Path "$PSScriptRoot/../..").Path
 $work = Join-Path $env:TEMP ("access-" + [guid]::NewGuid())
@@ -14,7 +15,7 @@ $files | ForEach-Object {Get-Content "$root/$_" -Encoding UTF8} |
 
 . "$root/tests/append-features.ps1"
 
-if (!$Workbook -and !$Shadow) { . "$root/tests/synthetic-policy.ps1" }
+if (!$Workbook -and !$Shadow -and !$Load) { . "$root/tests/synthetic-policy.ps1" }
 function Invoke-TestDesigner([string]$Stage, [string[]]$Arguments) {
     $log = "$work/$Stage.log"
     $quoted = $Arguments | ForEach-Object { if ($_ -like "File=*" -or $_ -notmatch "\s") { $_ } else { '"' + $_ + '"' } }
@@ -28,6 +29,7 @@ function Invoke-TestDesigner([string]$Stage, [string[]]$Arguments) {
 '@ |Add-Content "$work/extension/CommonModules/МЛРасчет/Ext/Module.bsl" -Encoding UTF8
 New-Item "$work/extension/Ext" -ItemType Directory -Force | Out-Null
 Get-Content "$PSScriptRoot/Checks.bsl","$PSScriptRoot/Shadow.bsl","$PSScriptRoot/Monitor.bsl" -Encoding UTF8 | Set-Content "$work/extension/Ext/ExternalConnectionModule.bsl" -Encoding UTF8
+if ($Load) { Get-Content "$PSScriptRoot/Load.bsl" -Encoding UTF8 | Add-Content "$work/extension/Ext/ExternalConnectionModule.bsl" -Encoding UTF8 }
 if ($Workbook) {
     if ($Pipeline) { throw 'Choose either -Pipeline or -Workbook' }
     $Workbook = (Resolve-Path -LiteralPath $Workbook).Path
@@ -49,6 +51,7 @@ $connector = New-Object -ComObject V85.COMConnector
 $pw = [guid]::NewGuid().ToString('N') + 'Z!1'
 $connection = "File=""$work/db"";"
 $db = $connector.Connect($connection)
+if ($Load) { . "$PSScriptRoot/load.ps1"; return }
 $db.GetType().InvokeMember('СоздатьПользователей','InvokeMethod',$null,$db,@($pw))
 if ($Workbook) {
     $tables = $db.GetType().InvokeMember('ПрочитатьИсторию','InvokeMethod',$null,$db,@($Workbook))
