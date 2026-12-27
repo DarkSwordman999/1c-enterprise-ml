@@ -1,6 +1,7 @@
-﻿param([Parameter(Mandatory)][string]$Platform, [switch]$Load, [switch]$Recovery, [ValidateSet(50000,100000,500000)][int]$Scale, [switch]$Pipeline, [switch]$Shadow, [string]$Workbook)
+﻿param([Parameter(Mandatory)][string]$Platform, [switch]$Load, [switch]$Recovery, [switch]$Upgrade, [ValidateSet(50000,100000,500000)][int]$Scale, [switch]$Pipeline, [switch]$Shadow, [string]$Workbook)
 $ErrorActionPreference = 'Stop'
 
+if ($Upgrade -and (!$Load -or $Recovery -or $Scale)) { throw 'Upgrade requires -Load alone' }
 if ($Recovery -and (!$Load -or $Scale)) { throw 'Recovery requires -Load without -Scale' }
 if ($Scale -and !$Load) { throw "Scale requires Load" }
 if ($Load -and ($Workbook -or $Pipeline -or $Shadow -or [Environment]::Is64BitProcess)) { throw 'Load requires standalone 32-bit Windows PowerShell' }
@@ -49,12 +50,19 @@ if ($Workbook) {
 if ($Recovery) { . "$PSScriptRoot/inject.ps1" }
 Invoke-TestDesigner create @('CREATEINFOBASE', "File=""$work/db"";")
 Invoke-TestDesigner load @('DESIGNER', '/F', "$work/db", '/LoadConfigFromFiles', "$work/cf", '/UpdateDBCfg')
+if ($Upgrade) { . "$PSScriptRoot/upgrade.ps1" }
 Invoke-TestDesigner extension @('DESIGNER', '/F', "$work/db", '/LoadConfigFromFiles', "$work/extension", '-Extension', 'ПрогнозОттока', '/UpdateDBCfg')
 if ($Recovery) { & "$PSScriptRoot/recovery.ps1" -Work $work -Platform $exe; return }
 $connector = New-Object -ComObject V85.COMConnector
 $pw = [guid]::NewGuid().ToString('N') + 'Z!1'
 $connection = "File=""$work/db"";"
 $db = $connector.Connect($connection)
+if ($Upgrade) {
+    $result = $db.GetType().InvokeMember('ПроверитьПереход','InvokeMethod',$null,$db,@())
+    if ($result -ne 'OK') { throw 'Upgrade' }
+    'OK upgrade 1.0 -> 1.1 old=40 new=10001'
+    return
+}
 if ($Load) { . "$PSScriptRoot/load.ps1"; return }
 $db.GetType().InvokeMember('СоздатьПользователей','InvokeMethod',$null,$db,@($pw))
 if ($Workbook) {

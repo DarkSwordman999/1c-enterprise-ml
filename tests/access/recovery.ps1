@@ -1,4 +1,4 @@
-param([string]$Work,[string]$Platform)
+﻿param([string]$Work,[string]$Platform)
 $ErrorActionPreference = 'Stop'
 function Invoke-Worker([string]$Database,[string]$Stage) {
     $opts = '-NoProfile -ExecutionPolicy Bypass -File "' + $PSScriptRoot + '/worker.ps1" -Database "' + $Database + '" -Stage ' + $Stage
@@ -24,4 +24,3 @@ Invoke-Worker "$Work/db" Retry
 $restored = & $snapshot -Platform $Platform -Output $Work -Backup $copy.Backup -Sha256 $copy.Sha256
 Invoke-Worker $restored.Database Retry
 'OK DT restore, retry and replay 10001'
-
