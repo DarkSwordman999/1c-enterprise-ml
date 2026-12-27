@@ -64,6 +64,11 @@ if ($Workbook) {
 }
 if ($Shadow) {
     $db.GetType().InvokeMember('ПроверитьТеневойРежим','InvokeMethod',$null,$db,@())
+    $reader = $connector.Connect($connection + "Usr=Monitor;Pwd=$pw;")
+    $json = $reader.GetType().InvokeMember('МЛПоказателиМониторинга','InvokeMethod',$null,$reader,@())
+    $rows = @($json | ConvertFrom-Json | ForEach-Object { $_ })
+    if ($rows.Count -ne 2 -or ($rows | Measure-Object -Property ЧислоПрогнозов -Sum).Sum -ne 40) { throw 'Dashboard mismatch' }
+    $json | Set-Content "$work/monitor.json" -Encoding UTF8
     return
 }
 $method = if ($Pipeline) { 'ПроверитьПубликацию' } else { 'ЗаполнитьСтенд' }
