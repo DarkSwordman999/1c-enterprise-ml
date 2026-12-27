@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+﻿<?xml version="1.0" encoding="UTF-8"?>
 <DataCompositionSchema xmlns="http://v8.1c.ru/8.1/data-composition-system/schema" xmlns:dcscom="http://v8.1c.ru/8.1/data-composition-system/common" xmlns:dcscor="http://v8.1c.ru/8.1/data-composition-system/core" xmlns:dcsset="http://v8.1c.ru/8.1/data-composition-system/settings" xmlns:v8="http://v8.1c.ru/8.1/data/core" xmlns:v8ui="http://v8.1c.ru/8.1/data/ui" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
 	<dataSource>
 		<name>ИсточникДанных1</name>
@@ -9,9 +9,15 @@
 		<field xsi:type="DataSetFieldField"><dataPath>Отсечка</dataPath><field>Отсечка</field></field>
 		<field xsi:type="DataSetFieldField"><dataPath>ВерсияМодели</dataPath><field>ВерсияМодели</field></field>
 		<field xsi:type="DataSetFieldField"><dataPath>КонецОбучения</dataPath><field>КонецОбучения</field></field>
+		<field xsi:type="DataSetFieldField"><dataPath>СтатусПроверки</dataPath><field>СтатусПроверки</field></field>
+		<field xsi:type="DataSetFieldField"><dataPath>ЧислоПрогнозов</dataPath><field>ЧислоПрогнозов</field></field>
+		<field xsi:type="DataSetFieldField"><dataPath>ОбъемКонтроля</dataPath><field>ОбъемКонтроля</field></field>
+		<field xsi:type="DataSetFieldField"><dataPath>ТочностьПроц</dataPath><field>ТочностьПроц</field></field>
+		<field xsi:type="DataSetFieldField"><dataPath>ПолнотаПроц</dataPath><field>ПолнотаПроц</field></field>
+		<field xsi:type="DataSetFieldField"><dataPath>ВыигрышПП</dataPath><field>ВыигрышПП</field></field>
 		<field xsi:type="DataSetFieldField"><dataPath>Допущена</dataPath><field>Допущена</field></field>
 		<dataSource>ИсточникДанных1</dataSource>
-		<query>ВЫБРАТЬ РАЗРЕШЕННЫЕ Версии.Отсечка, Версии.ВерсияМодели, Версии.КонецОбучения, Версии.Допущена ИЗ РегистрСведений.МЛВерсии КАК Версии</query>
+		<query>ВЫБРАТЬ РАЗРЕШЕННЫЕ Версии.Отсечка, Версии.ВерсияМодели, Версии.КонецОбучения, Версии.СтатусПроверки, Версии.ЧислоПрогнозов, Версии.ОбъемКонтроля, Версии.ТочностьПроц, Версии.ПолнотаПроц, Версии.ВыигрышПП, Версии.Допущена ИЗ РегистрСведений.МЛВерсии КАК Версии</query>
 	</dataSet>
 	<settingsVariant>
 		<dcsset:name>Основной</dcsset:name>
@@ -26,6 +32,12 @@
 				<dcsset:item xsi:type="dcsset:SelectedItemField"><dcsset:field>Отсечка</dcsset:field></dcsset:item>
 				<dcsset:item xsi:type="dcsset:SelectedItemField"><dcsset:field>ВерсияМодели</dcsset:field></dcsset:item>
 				<dcsset:item xsi:type="dcsset:SelectedItemField"><dcsset:field>КонецОбучения</dcsset:field></dcsset:item>
+				<dcsset:item xsi:type="dcsset:SelectedItemField"><dcsset:field>СтатусПроверки</dcsset:field></dcsset:item>
+				<dcsset:item xsi:type="dcsset:SelectedItemField"><dcsset:field>ЧислоПрогнозов</dcsset:field></dcsset:item>
+				<dcsset:item xsi:type="dcsset:SelectedItemField"><dcsset:field>ОбъемКонтроля</dcsset:field></dcsset:item>
+				<dcsset:item xsi:type="dcsset:SelectedItemField"><dcsset:field>ТочностьПроц</dcsset:field></dcsset:item>
+				<dcsset:item xsi:type="dcsset:SelectedItemField"><dcsset:field>ПолнотаПроц</dcsset:field></dcsset:item>
+				<dcsset:item xsi:type="dcsset:SelectedItemField"><dcsset:field>ВыигрышПП</dcsset:field></dcsset:item>
 				<dcsset:item xsi:type="dcsset:SelectedItemField"><dcsset:field>Допущена</dcsset:field></dcsset:item>
 			</dcsset:selection>
 			<dcsset:order>
