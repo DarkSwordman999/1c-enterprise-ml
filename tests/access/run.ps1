@@ -1,6 +1,7 @@
-﻿param([Parameter(Mandatory)][string]$Platform, [switch]$Load, [ValidateSet(50000,100000,500000)][int]$Scale, [switch]$Pipeline, [switch]$Shadow, [string]$Workbook)
+﻿param([Parameter(Mandatory)][string]$Platform, [switch]$Load, [switch]$Recovery, [ValidateSet(50000,100000,500000)][int]$Scale, [switch]$Pipeline, [switch]$Shadow, [string]$Workbook)
 $ErrorActionPreference = 'Stop'
 
+if ($Recovery -and (!$Load -or $Scale)) { throw 'Recovery requires -Load without -Scale' }
 if ($Scale -and !$Load) { throw "Scale requires Load" }
 if ($Load -and ($Workbook -or $Pipeline -or $Shadow -or [Environment]::Is64BitProcess)) { throw 'Load requires standalone 32-bit Windows PowerShell' }
 $exe = (Resolve-Path $Platform).Path
@@ -45,9 +46,11 @@ if ($Workbook) {
         Возврат МЛРасчет.СверитьПрогнозыРегистра(Таблицы);
     КонецФункции' | Add-Content "$work/extension/Ext/ExternalConnectionModule.bsl" -Encoding UTF8
 }
+if ($Recovery) { . "$PSScriptRoot/inject.ps1" }
 Invoke-TestDesigner create @('CREATEINFOBASE', "File=""$work/db"";")
 Invoke-TestDesigner load @('DESIGNER', '/F', "$work/db", '/LoadConfigFromFiles', "$work/cf", '/UpdateDBCfg')
 Invoke-TestDesigner extension @('DESIGNER', '/F', "$work/db", '/LoadConfigFromFiles', "$work/extension", '-Extension', 'ПрогнозОттока', '/UpdateDBCfg')
+if ($Recovery) { & "$PSScriptRoot/recovery.ps1" -Work $work -Platform $exe; return }
 $connector = New-Object -ComObject V85.COMConnector
 $pw = [guid]::NewGuid().ToString('N') + 'Z!1'
 $connection = "File=""$work/db"";"
