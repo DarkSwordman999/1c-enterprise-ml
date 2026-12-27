@@ -36,6 +36,27 @@ try {
         }
         if ($hits -ne $rows[4].Найдено -or $slots -ne 859 -or [math]::Abs($hits/$slots - $rows[4].Precision) -gt 1e-10) { throw "$name aggregate" }
     }
+    $cal = Get-Content docs/results/calibration.json -Raw | ConvertFrom-Json
+    if ($cal.Retail.Count -ne 4 -or $cal.TrainCD -ne 4195) { throw 'Calibration inputs' }
+    foreach ($i in 0..3) {
+        if ([math]::Abs($cal.Retail[$i].Brier - $series[$i].Модель4.Brier) -gt 1e-10) { throw "Brier $i" }
+    }
+    foreach ($sample in ($cal.Retail + @($cal.TransferCD,$cal.RefitCD))) {
+        $errorSum = $count = $events = 0
+        if ($sample.Bins.Count -ne 10) { throw 'Expected ten bins' }
+        foreach ($i in 0..9) {
+            $bin = $sample.Bins[$i]
+            if ($bin.Bin -ne $i -or $bin.N -lt 0) { throw 'Invalid bin' }
+            if (!$bin.N) { continue }
+            if ($null -eq $bin.Observed -or $null -eq $bin.Predicted -or $bin.Observed -lt 0 -or $bin.Observed -gt 1 -or
+                $bin.Predicted -lt $i/10 -or $bin.Predicted -gt ($i+1)/10) { throw 'Invalid probability' }
+            $count += $bin.N
+            $events += $bin.N * $bin.Observed
+            $errorSum += $bin.N * [math]::Abs($bin.Observed - $bin.Predicted)
+        }
+        if ($count -ne $sample.Ranking.Всего -or [math]::Abs($events - $sample.Ranking.ВсегоУшло) -gt 1e-6 -or
+            [math]::Abs($sample.ECE - $errorSum/$count) -gt 1e-10) { throw 'Calibration mismatch' }
+    }
     foreach ($link in [regex]::Matches((Get-Content README.md -Raw),'\]\(([^)#?]+)')) {
         $target = [uri]::UnescapeDataString($link.Groups[1].Value)
         if ($target -notmatch '^https?://' -and $files -cnotcontains $target) { throw "Untracked README link $target" }
